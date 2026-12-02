@@ -1,6 +1,6 @@
 package herdr
 
-// catalog_invariant_test.go pins the invariant the jetkvm, cua, punktfunk, gh and omarchy
+// catalog_invariant_test.go pins the invariant the jetkvm, gh and omarchy
 // siblings keep and this plugin needs for the same reason: every method the SCHEMA advertises
 // must be reachable — routed by runVerbHerdrResolved's dispatch — and every method the
 // dispatch routes must be in the schema. Without it a method can sit in the catalog as a
