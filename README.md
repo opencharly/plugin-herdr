@@ -85,7 +85,7 @@ charly herdr --session spike agent list
 - `candy/plugin-herdr/charly.yml` — the `plugin-herdr:` candy entity.
 - `charly.yml` — the root project manifest (`discover: candy`) plus the embedded
   `herdr-skill:` skill entity.
-- `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
+- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 
 ## Related
 
