@@ -79,14 +79,20 @@ func (r *rpcResponse) armType() string {
 // call sends one NDJSON request on a FRESH connection and reads the matching
 // response. Non-matching frames (e.g. pushed events) are skipped until the
 // response ID matches or the server closes.
-func (c *ndjsonClient) call(ctx context.Context, method string, params any) (json.RawMessage, string, error) {
+func (c *ndjsonClient) call(ctx context.Context, method string, params any) (out json.RawMessage, armType string, err error) {
 	network, addr := splitTarget(c.target)
 	var d net.Dialer
 	conn, err := d.DialContext(ctx, network, addr)
 	if err != nil {
 		return nil, "", fmt.Errorf("herdr: dial %s: %w", c.target, err)
 	}
-	defer conn.Close()
+	// A close error means the exchange did not end cleanly; it is returned when nothing else
+	// failed, instead of being discarded.
+	defer func() {
+		if cerr := conn.Close(); cerr != nil && err == nil {
+			err = fmt.Errorf("herdr: close %s: %w", c.target, cerr)
+		}
+	}()
 
 	if deadline, ok := ctx.Deadline(); ok {
 		_ = conn.SetDeadline(deadline)
