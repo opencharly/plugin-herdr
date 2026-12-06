@@ -13,30 +13,30 @@ type HerdrInput struct {
 	// has ONE home — a new method is one row there, and the table, the derived list and
 	// the enum cannot disagree. (This comment reaches ../params/cue_types_gen.go verbatim,
 	// which is why it names the file instead of saying "this file".)
-	Method string `json:"method"`
+	Method string `yaml:"method,omitempty" json:"method"`
 
 	// workspace — workspace ID filter for tab-list / pane-list.
-	Workspace string `json:"workspace,omitempty"`
+	Workspace string `yaml:"workspace,omitempty" json:"workspace,omitempty"`
 
 	// pane — the pane ID for pane-wait-output.
-	Pane string `json:"pane,omitempty"`
+	Pane string `yaml:"pane,omitempty" json:"pane,omitempty"`
 
 	// agent — the agent name or pane ID for agent-wait / agent-prompt.
-	Agent string `json:"agent,omitempty"`
+	Agent string `yaml:"agent,omitempty" json:"agent,omitempty"`
 
 	// text — the prompt text for agent-prompt.
-	Text string `json:"text,omitempty"`
+	Text string `yaml:"text,omitempty" json:"text,omitempty"`
 
 	// match — literal substring for pane-wait-output (mutually exclusive with regex).
-	Match string `json:"match,omitempty"`
+	Match string `yaml:"match,omitempty" json:"match,omitempty"`
 
 	// regex — Rust regular expression for pane-wait-output (mutually exclusive with match).
-	Regex string `json:"regex,omitempty"`
+	Regex string `yaml:"regex,omitempty" json:"regex,omitempty"`
 
 	// source — terminal read source, CLI spelling (recent-unwrapped maps to the
 	// wire's recent_unwrapped). Default: recent.
-	Source string `json:"source,omitempty"`
+	Source string `yaml:"source,omitempty" json:"source,omitempty"`
 
 	// until — one agent lifecycle state for agent-wait (defaults: idle, done, blocked).
-	Until string `json:"until,omitempty"`
+	Until string `yaml:"until,omitempty" json:"until,omitempty"`
 }
