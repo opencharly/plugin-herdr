@@ -87,7 +87,7 @@ func (c *ndjsonClient) call(ctx context.Context, method string, params any) (out
 		return nil, "", fmt.Errorf("herdr: dial %s: %w", c.target, err)
 	}
 	// A close error means the exchange did not end cleanly; it is returned when nothing else
-	// failed, instead of being discarded.
+	// failed.
 	defer func() {
 		if cerr := conn.Close(); cerr != nil && err == nil {
 			err = fmt.Errorf("herdr: close %s: %w", c.target, cerr)
