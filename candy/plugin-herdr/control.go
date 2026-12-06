@@ -215,7 +215,7 @@ func (e *engine) workspaces(ctx context.Context) (string, error) {
 		}
 		fmt.Fprintf(&b, "%s %s  %-20s  tabs=%d panes=%d  %s\n", focus, w.WorkspaceID, or(w.Label, ""), w.TabCount, w.PaneCount, w.AgentStatus)
 	}
-	b.WriteString(fmt.Sprintf("%d workspace(s)\n", len(res.Workspaces)))
+	fmt.Fprintf(&b, "%d workspace(s)\n", len(res.Workspaces))
 	return b.String(), nil
 }
 
@@ -257,7 +257,7 @@ func (e *engine) tabs(ctx context.Context, workspace string) (string, error) {
 		}
 		fmt.Fprintf(&b, "%s %s  %s  %-12s  panes=%d  %s\n", focus, t.TabID, t.WorkspaceID, or(t.Label, ""), t.PaneCount, t.AgentStatus)
 	}
-	b.WriteString(fmt.Sprintf("%d tab(s)\n", len(res.Tabs)))
+	fmt.Fprintf(&b, "%d tab(s)\n", len(res.Tabs))
 	return b.String(), nil
 }
 
@@ -301,7 +301,7 @@ func (e *engine) panes(ctx context.Context, workspace string) (string, error) {
 		}
 		fmt.Fprintf(&b, "%s %s  %-10s  agent=%-12s %-9s %s\n", focus, p.PaneID, p.TabID, agent, p.AgentStatus, or(p.TerminalTitleStripped, or(p.TerminalTitle, "")))
 	}
-	b.WriteString(fmt.Sprintf("%d pane(s)\n", len(res.Panes)))
+	fmt.Fprintf(&b, "%d pane(s)\n", len(res.Panes))
 	return b.String(), nil
 }
 
@@ -393,7 +393,7 @@ func (e *engine) paneWaitOutput(ctx context.Context, paneID, match, regex, sourc
 			return "", fmt.Errorf("no focused pane in the venue for pane-wait-output")
 		}
 	}
-	m := map[string]string{}
+	var m map[string]string
 	if match != "" {
 		m = map[string]string{"type": "substring", "value": match}
 	} else {
@@ -442,7 +442,7 @@ func (e *engine) agents(ctx context.Context) (string, error) {
 		}
 		fmt.Fprintf(&b, "%s %-20s %-9s pane=%s workspace=%s %s\n", focus, or(id, "?"), a.AgentStatus, a.PaneID, a.WorkspaceID, a.Cwd)
 	}
-	b.WriteString(fmt.Sprintf("%d agent(s)\n", len(res.Agents)))
+	fmt.Fprintf(&b, "%d agent(s)\n", len(res.Agents))
 	return b.String(), nil
 }
 

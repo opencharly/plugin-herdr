@@ -26,6 +26,13 @@ func newNDJSONClient(target string) *ndjsonClient {
 	return &ndjsonClient{target: target}
 }
 
+// dialContext is the dialer call() uses. It is a package var so a test can drive the
+// close-error branch with a connection whose Close fails.
+var dialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
+	var d net.Dialer
+	return d.DialContext(ctx, network, addr)
+}
+
 func splitTarget(target string) (network, addr string) {
 	if rest, ok := strings.CutPrefix(target, "unix://"); ok {
 		return "unix", rest
@@ -79,14 +86,19 @@ func (r *rpcResponse) armType() string {
 // call sends one NDJSON request on a FRESH connection and reads the matching
 // response. Non-matching frames (e.g. pushed events) are skipped until the
 // response ID matches or the server closes.
-func (c *ndjsonClient) call(ctx context.Context, method string, params any) (json.RawMessage, string, error) {
+func (c *ndjsonClient) call(ctx context.Context, method string, params any) (out json.RawMessage, armType string, err error) {
 	network, addr := splitTarget(c.target)
-	var d net.Dialer
-	conn, err := d.DialContext(ctx, network, addr)
+	conn, err := dialContext(ctx, network, addr)
 	if err != nil {
 		return nil, "", fmt.Errorf("herdr: dial %s: %w", c.target, err)
 	}
-	defer conn.Close()
+	// A close error means the exchange did not end cleanly; it is returned when nothing else
+	// failed.
+	defer func() {
+		if cerr := conn.Close(); cerr != nil && err == nil {
+			err = fmt.Errorf("herdr: close %s: %w", c.target, cerr)
+		}
+	}()
 
 	if deadline, ok := ctx.Deadline(); ok {
 		_ = conn.SetDeadline(deadline)
