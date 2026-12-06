@@ -26,6 +26,13 @@ func newNDJSONClient(target string) *ndjsonClient {
 	return &ndjsonClient{target: target}
 }
 
+// dialContext is the dialer call() uses. It is a package var so a test can drive the
+// close-error branch with a connection whose Close fails.
+var dialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
+	var d net.Dialer
+	return d.DialContext(ctx, network, addr)
+}
+
 func splitTarget(target string) (network, addr string) {
 	if rest, ok := strings.CutPrefix(target, "unix://"); ok {
 		return "unix", rest
@@ -81,8 +88,7 @@ func (r *rpcResponse) armType() string {
 // response ID matches or the server closes.
 func (c *ndjsonClient) call(ctx context.Context, method string, params any) (out json.RawMessage, armType string, err error) {
 	network, addr := splitTarget(c.target)
-	var d net.Dialer
-	conn, err := d.DialContext(ctx, network, addr)
+	conn, err := dialContext(ctx, network, addr)
 	if err != nil {
 		return nil, "", fmt.Errorf("herdr: dial %s: %w", c.target, err)
 	}
